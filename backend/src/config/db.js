@@ -1,0 +1,23 @@
+const mysql = require('mysql2/promise');
+
+const pool = mysql.createPool({
+  host: process.env.DB_HOST || 'localhost',
+  port: parseInt(process.env.DB_PORT, 10) || 3306,
+  user: process.env.DB_USER || 'shopanalytics',
+  password: process.env.DB_PASSWORD || 'shopanalytics_pass',
+  database: process.env.DB_NAME || 'shopanalytics_cloud',
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 0,
+});
+
+async function testConnection() {
+  const connection = await pool.getConnection();
+  await connection.ping();
+  connection.release();
+  return true;
+}
+
+module.exports = { pool, testConnection };
